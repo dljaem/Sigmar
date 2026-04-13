@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+<link rel="stylesheet" href="css/qgis2web.css">
+<link rel="stylesheet" href="css/fontawesome-all.min.css">
+<link rel="stylesheet" href="css/leaflet.photon.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+    margin:0;
+    padding:0;
+    height:100%;
+    font-family:'Montserrat', sans-serif;
+}
+
+#map {
+    position:absolute;
+    top:0; left:0; right:0; bottom:0;
+}
+
+/* HEADER */
+#header {
+    position:absolute;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:10px 25px;
+    background:rgba(0,0,0,0.6);
+    color:white;
+    border-radius:10px;
+    z-index:1000;
+}
+
+#header h3 {
+    margin:0;
+    font-size:18px;
+    letter-spacing:2px;
+}
+
+/* SIDEBAR */
+#sidebar {
+    position:absolute;
+    top:20px;
+    left:20px;
+    width:180px;
+    background:rgba(255,255,255,0.9);
+    padding:12px;
+    border-radius:10px;
+    z-index:1000;
+}
+</style>
+</head>
+
+<body>
+
+<div id="header">
+    <h3>KOTA MANADO</h3>
+</div>
+
+<div id="sidebar">
+    <p><b>Wilayah:</b> Paal Dua</p>
+</div>
+
+<div id="map"></div>
+
+<script src="js/qgis2web_expressions.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/L.Control.Layers.Tree.min.js"></script>
+<script src="js/leaflet.rotatedMarker.js"></script>
+<script src="js/leaflet.pattern.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/Autolinker.min.js"></script>
+<script src="js/rbush.min.js"></script>
+<script src="js/labelgun.min.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/leaflet.photon.js"></script>
+<script src="data/KOTAMANADO_1.js"></script>
+
+<script>
+var map = L.map('map', {
+    zoomControl:false, maxZoom:28, minZoom:1
+}).fitBounds([[1.29335374997865,124.62055063181461],[1.6312299803527202,125.25601784971045]]);
+
+var hash = new L.Hash(map);
+map.attributionControl.setPrefix('qgis2web · Leaflet · QGIS');
+
+var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+
+// ZOOM
+L.control.zoom({position: 'topleft'}).addTo(map);
+
+// BASEMAP
+var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 28});
+var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 28});
+
+osm.addTo(map);
+
+// CONTROL PILIH PETA
+var baseMaps = {
+    "Peta Biasa": osm,
+    "Satelit": satellite
+};
+
+L.control.layers(baseMaps).addTo(map);
+
+// POPUP LENGKAP
+function pop_KOTAMANADO_1(feature, layer) {
+    var p = feature.properties;
+    layer.bindPopup(
+        "<b>" + (p.NAMOBJ || '-') + "</b><br>" +
+        "Luas: " + (p.LUASWH || '-') + "<br>" +
+        "Kode: " + (p.KDBBPS || '-') + "<br>" +
+        "Kecamatan: " + (p.WADMKC || '-')
+    );
+}
+
+// STYLE
+function style_KOTAMANADO_1_0() {
+    return {
+        color: "#333",
+        weight: 1,
+        fillColor: "#f3a6b2",
+        fillOpacity: 0.7
+    };
+}
+
+// LAYER
+var layer_KOTAMANADO_1 = new L.geoJson(json_KOTAMANADO_1, {
+    onEachFeature: pop_KOTAMANADO_1,
+    style: style_KOTAMANADO_1_0
+});
+
+map.addLayer(layer_KOTAMANADO_1);
+</script>
+
+</body>
+</html>
